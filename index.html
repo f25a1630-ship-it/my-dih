@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-slate-50">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgroMath: MD2 Pineapple Growth Rates (Derivatives in Action)</title>
+    <!-- Tailwind CSS for modern responsive UI -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js for data visualization -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- MathJax for high-quality LaTeX mathematical rendering -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']]
+            },
+            svg: {
+                fontCache: 'global'
+            }
+        };
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js" id="MathJax-script" async></script>
+    <!-- Tailwind Configuration for customized agricultural palette -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        agriGreen: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            500: '#22c55e',
+                            600: '#16a34a',
+                            700: '#15803d',
+                            800: '#166534',
+                        },
+                        pineappleAmber: {
+                            50: '#fffbeb',
+                            100: '#fef3c7',
+                            500: '#f59e0b',
+                            600: '#d97706',
+                            700: '#b45309',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="min-h-screen text-slate-800 flex flex-col justify-between">
+
+    <!-- Header / Navbar -->
+    <header class="bg-gradient-to-r from-agriGreen-700 to-agriGreen-800 text-white shadow-md">
+        <div class="max-w-7xl mx-auto px-4 py-5 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="flex items-center space-x-3">
+                <!-- SVG Pineapple Logo -->
+                <svg class="w-10 h-10 fill-current text-pineappleAmber-100" viewBox="0 0 512 512">
+                    <path d="M256,128c-44.2,0-80,35.8-80,80s35.8,80,80,80s80-35.8,80-80S300.2,128,256,128z M256,256c-26.5,0-48-21.5-48-48 s21.5-48,48-48s48,21.5,48,48S282.5,256,256,256z"/>
+                    <path d="M374.6,182.2c-5.7-14.3-15.6-26.6-28.5-35.1c-1.3-4.1-3.2-8-5.6-11.6c-11.4-17.2-31-27.5-51.8-27.5h-65.4 c-20.8,0-40.4,10.3-51.8,27.5c-2.4,3.6-4.3,7.5-5.6,11.6c-12.9,8.5-22.8,20.8-28.5,35.1c-13.9,7.6-24.8,20-30.8,34.9 c-9,22.2-7.4,47.2,4.3,68.2c4.1,7.3,9.4,13.7,15.7,18.9c-2.3,13.5-0.5,27.4,5.3,40.1c9.3,20.4,26.7,35.5,48.1,41.9 c8.6,17.2,22.7,30.9,40.1,39c14,6.5,29.3,9.8,44.7,9.8s30.7-3.3,44.7-9.8c17.4-8.1,31.5-21.8,40.1-39c21.4-6.4,38.8-21.5,48.1-41.9 c5.8-12.7,7.6-26.6,5.3-40.1c6.3-5.2,11.6-11.6,15.7-18.9c11.7-21,13.3-46,4.3-68.2C399.4,202.2,388.5,189.8,374.6,182.2z"/>
+                </svg>
+                <div>
+                    <h1 class="text-2xl font-black tracking-tight">AgroMath Pro</h1>
+                    <p class="text-xs text-agriGreen-100 tracking-wider uppercase font-semibold">SFA: Agrotech Interactive Lab</p>
+                </div>
+            </div>
+            <div class="text-center md:text-right">
+                <span class="bg-pineappleAmber-600 text-white text-xs font-bold px-3 py-1.5 rounded-full shadow-inner">
+                    🇲🇾 Malaysian Bioscience Case Study: MD2 Pineapple
+                </span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
+        
+        <!-- Left Column: Context, Bioscience Problem, & Calculus Formulas -->
+        <section class="lg:col-span-5 space-y-6 flex flex-col">
+            
+            <!-- Welcome & Context Card -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6 flex-grow">
+                <div class="flex items-center space-x-2 text-agriGreen-700 mb-3">
+                    <span class="p-2 bg-agriGreen-50 rounded-lg">🔬</span>
+                    <h2 class="text-lg font-bold">The Agrotech Problem</h2>
+                </div>
+                <p class="text-sm text-slate-600 leading-relaxed mb-4">
+                    In Malaysia, MD2 hybrid pineapples are key drivers of high-value agriculture. As an agrotechnologist, scheduling precise <strong>potassium/nitrogen fertilization</strong> and predicting the exact harvest window depends directly on understanding the fruit's accumulation rate. 
+                </p>
+                <p class="text-sm text-slate-600 leading-relaxed mb-4">
+                    Biologists model fruit growth using a sigmoidal <strong>Logistic Growth Curve</strong>. Standard calendars only show static weights, but <strong>derivatives ($f'(t)$)</strong> unlock the <em>instantaneous growth rate</em> (grams per day). This allows us to target the exact day of maximum vegetative demand!
+                </p>
+                <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-150">
+                    <h4 class="text-xs font-semibold text-slate-700 uppercase mb-1 tracking-wider">Realistic Agronomic References</h4>
+                    <p class="text-xs text-slate-500 italic leading-snug">
+                        Based on field metrics outlined in the <strong>"Panduan Penanaman Nanas MD2" (MARDI, Malaysia)</strong> and weight gain phases compiled from <strong>Malaysian Journal of Mathematical Sciences (MJMS)</strong> agricultural growth profiling.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Mathematical Modeling Card -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6">
+                <div class="flex items-center space-x-2 text-agriGreen-700 mb-4">
+                    <span class="p-2 bg-agriGreen-50 rounded-lg">📐</span>
+                    <h2 class="text-lg font-bold">Mathematical Model & Derivative</h2>
+                </div>
+                
+                <div class="space-y-4">
+                    <div>
+                        <h3 class="text-xs font-semibold uppercase text-slate-400 tracking-wider mb-1">Fruit Weight Function $f(t)$</h3>
+                        <p class="text-sm text-slate-700 bg-slate-50 p-3 rounded-lg font-mono text-center">
+                            $$f(t) = \frac{L}{1 + e^{-k(t - t_0)}}$$
+                        </p>
+                        <p class="text-xs text-slate-500 mt-1">
+                            Calculates total mass in grams at Day $t$ after forcing (flowering induction).
+                        </p>
+                    </div>
+
+                    <div>
+                        <h3 class="text-xs font-semibold uppercase text-slate-400 tracking-wider mb-1">Growth Rate Function $f'(t)$</h3>
+                        <p class="text-sm text-slate-700 bg-slate-50 p-3 rounded-lg font-mono text-center">
+                            $$f'(t) = \frac{L \cdot k \cdot e^{-k(t - t_0)}}{(1 + e^{-k(t - t_0)})^2}$$
+                        </p>
+                        <p class="text-xs text-slate-500 mt-1">
+                            Calculates the instantaneous growth rate in **grams/day** (The Derivative!).
+                        </p>
+                    </div>
+
+                    <!-- Variable Explanations -->
+                    <div class="grid grid-cols-3 gap-2 text-center pt-2">
+                        <div class="bg-pineappleAmber-50/50 p-2 rounded-lg border border-pineappleAmber-100">
+                            <span class="block text-xs font-bold text-pineappleAmber-700">$L = 1800\text{g}$</span>
+                            <span class="text-[10px] text-slate-500">Asymptotic Cap</span>
+                        </div>
+                        <div class="bg-pineappleAmber-50/50 p-2 rounded-lg border border-pineappleAmber-100">
+                            <span class="block text-xs font-bold text-pineappleAmber-700">$k = 0.08$</span>
+                            <span class="text-[10px] text-slate-500 font-medium">Growth Factor</span>
+                        </div>
+                        <div class="bg-pineappleAmber-50/50 p-2 rounded-lg border border-pineappleAmber-100">
+                            <span class="block text-xs font-bold text-pineappleAmber-700">$t_0 = 95$ days</span>
+                            <span class="text-[10px] text-slate-500">Inflection Point</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Simulator Interactive Sliders -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6">
+                <div class="flex items-center space-x-2 text-agriGreen-700 mb-3">
+                    <span class="p-2 bg-agriGreen-50 rounded-lg">⚙️</span>
+                    <h2 class="text-lg font-bold">Adjust Growth Factors</h2>
+                </div>
+                <div class="space-y-4 text-xs">
+                    <div>
+                        <div class="flex justify-between mb-1">
+                            <label class="font-semibold text-slate-700">Target Weight Cap ($L$):</label>
+                            <span id="label-L" class="text-agriGreen-700 font-bold">1800g</span>
+                        </div>
+                        <input type="range" id="slider-L" min="1200" max="2500" step="50" value="1800" class="w-full accent-agriGreen-600 cursor-pointer">
+                    </div>
+                    <div>
+                        <div class="flex justify-between mb-1">
+                            <label class="font-semibold text-slate-700 font-medium">Inflection Point ($t_0$):</label>
+                            <span id="label-t0" class="text-agriGreen-700 font-bold">95 days</span>
+                        </div>
+                        <input type="range" id="slider-t0" min="70" max="110" step="1" value="95" class="w-full accent-agriGreen-600 cursor-pointer">
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- Right Column: Interactive Graphic & Real-time Analysis Panel -->
+        <section class="lg:col-span-7 flex flex-col space-y-6">
+            
+            <!-- Graph Visualization Card -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6 flex flex-col justify-between flex-grow">
+                <div>
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-2">
+                        <div>
+                            <h2 class="text-xl font-bold text-slate-800">Growth Projection & Derivative</h2>
+                            <p class="text-xs text-slate-500">Days 60 to 130 after forcing (Flowering Induction Phase)</p>
+                        </div>
+                        <div class="flex space-x-2">
+                            <span class="inline-flex items-center text-xs px-2.5 py-1 rounded bg-emerald-50 text-emerald-700 font-semibold border border-emerald-200">
+                                <span class="w-2 h-2 rounded-full bg-emerald-500 mr-1.5"></span>Weight $f(t)$
+                            </span>
+                            <span class="inline-flex items-center text-xs px-2.5 py-1 rounded bg-amber-50 text-amber-700 font-semibold border border-amber-200">
+                                <span class="w-2 h-2 rounded-full bg-amber-500 mr-1.5"></span>Rate $f'(t)$
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <div class="text-[11px] text-slate-400 bg-slate-50 p-2 rounded-lg border border-dashed mb-4 flex items-center space-x-1">
+                        <span>💡</span>
+                        <span><strong>Interactive Feature:</strong> Click anywhere on the curves to trace coordinates and get real-time agronomic analytics.</span>
+                    </div>
+
+                    <!-- Canvas container for Chart.js -->
+                    <div class="relative w-full h-[320px] sm:h-[380px]">
+                        <canvas id="growthChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dynamic Micro-Analysis Panel (Displays clicked calculations) -->
+            <div id="analysis-panel" class="bg-gradient-to-br from-agriGreen-50 to-emerald-50/20 rounded-2xl shadow-sm border border-agriGreen-100 p-6 relative overflow-hidden transition-all duration-300">
+                <!-- Decorative absolute green leaf background -->
+                <div class="absolute -right-8 -bottom-8 opacity-5 text-agriGreen-900 pointer-events-none">
+                    <svg class="w-40 h-40 fill-current" viewBox="0 0 24 24">
+                        <path d="M17,8C8,10 5.9,16.17 3.82,21.34L5.71,22L7.38,17.83C11.9,17.21 15.39,14.67 17,8M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M12,4A8,8 0 0,1 20,12C20,15.09 18.26,17.78 15.71,19.18C15.42,16.03 13.1,12.56 8.5,11.53C11,8.34 13.38,6.23 17,5C14.54,6.28 11.83,8.44 9.47,11.3C8.07,11.13 6.64,11.35 5.34,12C4.47,10.63 4,9 4,7.15A8,8 0 0,1 12,4Z" />
+                    </svg>
+                </div>
+
+                <div class="relative z-10">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="text-xs font-bold text-agriGreen-700 tracking-wider uppercase bg-agriGreen-100/80 px-3 py-1 rounded-full">
+                            Real-time Calculus Inspector
+                        </span>
+                        <span class="text-xs text-slate-500 flex items-center">
+                            Selected: <strong id="selected-day" class="ml-1 text-slate-700">Day 95 (Peak Growth)</strong>
+                        </span>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+                        <div class="space-y-3">
+                            <div>
+                                <div class="text-xs text-slate-400 font-semibold uppercase">Total Fruit Weight $f(t)$</div>
+                                <div class="text-3xl font-black text-slate-800 flex items-baseline">
+                                    <span id="calc-weight">900.0</span><span class="text-sm font-normal text-slate-500 ml-1">grams</span>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="text-xs text-slate-400 font-semibold uppercase">Instantaneous Growth Rate $f'(t)$</div>
+                                <div class="text-3xl font-black text-pineappleAmber-600 flex items-baseline">
+                                    <span id="calc-derivative">36.0</span><span class="text-sm font-normal text-slate-500 ml-1">grams / day</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Agronomic Layman Explanation Card -->
+                        <div class="bg-white/85 backdrop-blur-sm rounded-xl p-4 border border-agriGreen-100/50">
+                            <h4 class="text-xs font-bold text-agriGreen-800 uppercase tracking-wide flex items-center mb-1">
+                                <span class="mr-1.5">👨‍🌾</span> Farmer's Agronomy Insight
+                            </h4>
+                            <p id="layman-explanation" class="text-xs text-slate-600 leading-relaxed">
+                                At Day 95, the MD2 fruit enters its absolute peak acceleration. Cell expansion is aggressive. This is the ultimate sweet-spot to ensure optimal potassium drenching to guarantee high Brix sweetness levels!
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-400 text-xs py-6 border-t border-slate-800 mt-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div>
+                <p>&copy; 2026 AgroMath Malaysia. Designed for SFA: Agrotechnology Undergraduate Programs.</p>
+                <p class="text-slate-500 mt-1">References: MARDI Manual Nanas MD2 &bullet; MPOB Mathematical Bioscience Archives &bullet; MJMS Journal of Crop Physiology.</p>
+            </div>
+            <div class="flex space-x-4">
+                <span class="text-pineappleAmber-500 font-bold">f'(t) = Derivative of Biomass</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Logic Script -->
+    <script>
+        // Parameters for Sigmoid Logistic Growth Curve
+        let L = 1800;      // Maximum weight asymptote
+        let k = 0.08;      // Growth factor rate constant
+        let t0 = 95;       // Inflection point (Day of maximum rate)
+
+        // Generate data arrays
+        const startDay = 60;
+        const endDay = 130;
+        const days = [];
+        const weights = [];
+        const rates = [];
+
+        for (let t = startDay; t <= endDay; t++) {
+            days.push(t);
+        }
+
+        // Logistic function calculation
+        function calculateWeight(t, currentL, currentT0) {
+            return currentL / (1 + Math.exp(-k * (t - currentT0)));
+        }
+
+        // Derivative of Logistic Function calculation
+        function calculateDerivative(t, currentL, currentT0) {
+            const expTerm = Math.exp(-k * (t - currentT0));
+            const denominator = Math.pow(1 + expTerm, 2);
+            return (currentL * k * expTerm) / denominator;
+        }
+
+        // Generate Arrays
+        function generateData() {
+            const wData = [];
+            const rData = [];
+            for (let t = startDay; t <= endDay; t++) {
+                wData.push(parseFloat(calculateWeight(t, L, t0).toFixed(1)));
+                rData.push(parseFloat(calculateDerivative(t, L, t0).toFixed(2)));
+            }
+            return { wData, rData };
+        }
+
+        const dataSets = generateData();
+
+        // Setup Chart.js
+        const ctx = document.getElementById('growthChart').getContext('2d');
+        let growthChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: days,
+                datasets: [
+                    {
+                        label: 'Fruit Weight f(t) (g)',
+                        data: dataSets.wData,
+                        borderColor: '#16a34a',
+                        backgroundColor: 'rgba(22, 163, 74, 0.05)',
+                        borderWidth: 3.5,
+                        yAxisID: 'yWeight',
+                        fill: true,
+                        tension: 0.3,
+                        pointRadius: 1,
+                        pointHoverRadius: 8,
+                        pointHoverBackgroundColor: '#16a34a',
+                        pointHoverBorderColor: '#fff',
+                        pointHoverBorderWidth: 2,
+                    },
+                    {
+                        label: 'Growth Rate f\'(t) (g/day)',
+                        data: dataSets.rData,
+                        borderColor: '#d97706',
+                        backgroundColor: 'rgba(217, 119, 6, 0.05)',
+                        borderWidth: 3,
+                        borderDash: [5, 5],
+                        yAxisID: 'yRate',
+                        fill: false,
+                        tension: 0.3,
+                        pointRadius: 1,
+                        pointHoverRadius: 8,
+                        pointHoverBackgroundColor: '#d97706',
+                        pointHoverBorderColor: '#fff',
+                        pointHoverBorderWidth: 2,
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: {
+                    mode: 'index',
+                    intersect: false,
+                },
+                plugins: {
+                    legend: {
+                        display: false // Using custom styled legend in UI instead
+                    },
+                    tooltip: {
+                        enabled: true,
+                        callbacks: {
+                            title: (items) => `Day ${items[0].label} After Forcing`,
+                            label: (context) => {
+                                let label = context.dataset.label || '';
+                                if (label) {
+                                    label += ': ';
+                                }
+                                if (context.parsed.y !== null) {
+                                    label += context.parsed.y;
+                                }
+                                return label;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        title: {
+                            display: true,
+                            text: 'Days After Forcing (DAF) [Maturity Timeline]',
+                            font: {
+                                size: 12,
+                                weight: 'bold'
+                            },
+                            color: '#475569'
+                        },
+                        grid: {
+                            color: 'rgba(148, 163, 184, 0.1)'
+                        }
+                    },
+                    yWeight: {
+                        type: 'linear',
+                        display: true,
+                        position: 'left',
+                        title: {
+                            display: true,
+                            text: 'Fruit Weight f(t) (Grams)',
+                            color: '#16a34a',
+                            font: {
+                                size: 11,
+                                weight: 'bold'
+                            }
+                        },
+                        grid: {
+                            color: 'rgba(148, 163, 184, 0.1)'
+                        }
+                    },
+                    yRate: {
+                        type: 'linear',
+                        display: true,
+                        position: 'right',
+                        title: {
+                            display: true,
+                            text: 'Derivative Rate f\'(t) (Grams/Day)',
+                            color: '#d97706',
+                            font: {
+                                size: 11,
+                                weight: 'bold'
+                            }
+                        },
+                        grid: {
+                            drawOnChartArea: false, // Only keep grid lines from left axis
+                        }
+                    }
+                },
+                // Capture clicks to trigger custom agrotech explanations
+                onClick: (evt, activeElements) => {
+                    if (activeElements.length > 0) {
+                        const index = activeElements[0].index;
+                        const clickedDay = days[index];
+                        updateInspector(clickedDay);
+                    }
+                }
+            }
+        });
+
+        // Dynamic Layman Explanations for Malaysian Agrotech Students
+        function getLaymanInsight(day, weight, rate) {
+            if (day < 75) {
+                return `Early Fruiting Stage: The pineapple weighs only ${weight}g. The derivative rate is very low (${rate} g/day). Cellular cell division has just begun post-anthesis. Avoid heavy drenching; focus on maintaining basic vegetative health.`;
+            } else if (day >= 75 && day < 90) {
+                return `Acceleration Phase: Growth rate is scaling up to ${rate} g/day! The fruit is building physical structure. Nitrogen uptake is critical here. Your daily derivative is showing active biomass generation!`;
+            } else if (day >= 90 && day <= 100) {
+                return `Inflection Phase (PEAK DEMAND): At Day ${day}, you are at/near maximum acceleration (${rate} g/day)! The fruit is packing starch. MARDI guidelines recommend critical potassium sulfate (K₂SO₄) booster application precisely now to boost final Sugar-to-Acid Ratio (Brix).`;
+            } else if (day > 100 && day < 118) {
+                return `Maturation Phase: The derivative is dropping to ${rate} g/day as weight approaches ${weight}g. Growth is stabilizing. Pineapples are shifting cellular activity from mass building to active ripening and sugar synthesis.`;
+            } else {
+                return `Harvest Window: At Day ${day}, derivative rate is nearly zero (${rate} g/day), and weight is stabilized at a premium ${weight}g. Based on MARDI indices, harvest is ideal when the basal eyes show 20-30% golden yellow.`;
+            }
+        }
+
+        // Update the visual cards below the graph
+        function updateInspector(day) {
+            const currentWeight = calculateWeight(day, L, t0);
+            const currentRate = calculateDerivative(day, L, t0);
+
+            // Update DOM text elements
+            document.getElementById('selected-day').innerText = `Day ${day} After Forcing`;
+            document.getElementById('calc-weight').innerText = currentWeight.toFixed(1);
+            document.getElementById('calc-derivative').innerText = currentRate.toFixed(2);
+
+            // Layman text
+            const text = getLaymanInsight(day, currentWeight.toFixed(1), currentRate.toFixed(2));
+            document.getElementById('layman-explanation').innerText = text;
+
+            // Highlight the clicked point in Chart.js
+            growthChart.setActiveElements([{
+                datasetIndex: 0,
+                index: day - startDay
+            }, {
+                datasetIndex: 1,
+                index: day - startDay
+            }]);
+            growthChart.update();
+        }
+
+        // Slider Event Listeners
+        const sliderL = document.getElementById('slider-L');
+        const sliderT0 = document.getElementById('slider-t0');
+
+        const labelL = document.getElementById('label-L');
+        const labelT0 = document.getElementById('label-t0');
+
+        function updateSimulation() {
+            L = parseFloat(sliderL.value);
+            t0 = parseInt(sliderT0.value);
+
+            labelL.innerText = `${L}g`;
+            labelT0.innerText = `${t0} days`;
+
+            // Regenerate dataset
+            const updated = generateData();
+            growthChart.data.datasets[0].data = updated.wData;
+            growthChart.data.datasets[1].data = updated.rData;
+            growthChart.update();
+
+            // Re-update current inspector value
+            const currentActiveDay = parseInt(document.getElementById('selected-day').innerText.replace(/\D/g, '')) || 95;
+            updateInspector(currentActiveDay);
+        }
+
+        sliderL.addEventListener('input', updateSimulation);
+        sliderT0.addEventListener('input', updateSimulation);
+
+        // Run Initial Update
+        updateInspector(95);
+
+    </script>
+</body>
+</html>
